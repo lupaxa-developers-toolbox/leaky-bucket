@@ -64,13 +64,7 @@ def test_non_positive_capacity_and_rate_are_rejected(fake_time) -> None:
 
 def test_queue_mode_rejects_raise_on_overflow(fake_time) -> None:
     with pytest.raises(LeakyBucketError):
-        LeakyBucket(
-            capacity=1,
-            leak_rate=1,
-            time_provider=fake_time,
-            mode="queue",
-            raise_on_overflow=True,
-        )
+        LeakyBucket(capacity=1, leak_rate=1, time_provider=fake_time, mode="queue", raise_on_overflow=True)
 
 
 def test_non_positive_amount_is_rejected(fake_time) -> None:
@@ -89,13 +83,7 @@ def test_drop_mode_rejects_amount_larger_than_capacity(fake_time) -> None:
     assert bucket.allow(3) is False
     assert bucket.current_level() == 0
 
-    raising = LeakyBucket(
-        capacity=2,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="drop",
-        raise_on_overflow=True,
-    )
+    raising = LeakyBucket(capacity=2, leak_rate=1, time_provider=fake_time, mode="drop", raise_on_overflow=True)
     with pytest.raises(BucketOverflow):
         raising.allow(3)
 
@@ -109,13 +97,7 @@ def test_queue_mode_rejects_amount_larger_than_capacity(fake_time) -> None:
 
 
 def test_drop_mode_raises_when_full(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=1,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="drop",
-        raise_on_overflow=True,
-    )
+    bucket = LeakyBucket(capacity=1, leak_rate=1, time_provider=fake_time, mode="drop", raise_on_overflow=True)
     assert bucket.allow() is True
     with pytest.raises(BucketOverflow):
         bucket.allow()
@@ -123,13 +105,7 @@ def test_drop_mode_raises_when_full(fake_time) -> None:
 
 def test_shutdown_drain_advances_once_per_wait() -> None:
     clock = RecordingClock()
-    bucket = LeakyBucket(
-        capacity=2,
-        leak_rate=1,
-        time_provider=clock,
-        mode="queue",
-        drain_on_shutdown=True,
-    )
+    bucket = LeakyBucket(capacity=2, leak_rate=1, time_provider=clock, mode="queue", drain_on_shutdown=True)
     assert bucket.allow() is True
     assert bucket.allow() is True
     assert bucket.allow() is True

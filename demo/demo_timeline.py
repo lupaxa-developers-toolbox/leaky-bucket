@@ -30,14 +30,7 @@ def run_simulation(mode: str, *, drain_on_shutdown: bool) -> None:
     print(f"\n=== Simulation in mode={mode}, drain_on_shutdown={drain_on_shutdown} ===")
 
     clock = FakeTime()
-    bucket = LeakyBucket(
-        capacity=5.0,
-        leak_rate=1.0,
-        time_provider=clock,
-        mode=mode,
-        raise_on_overflow=False,
-        drain_on_shutdown=drain_on_shutdown,
-    )
+    bucket = LeakyBucket(capacity=5.0, leak_rate=1.0, time_provider=clock, mode=mode, raise_on_overflow=False, drain_on_shutdown=drain_on_shutdown)
 
     print("step | time  | allowed | level | remaining | pending | fill | fill (%)")
     print("------------------------------------------------------------------------")
@@ -45,15 +38,7 @@ def run_simulation(mode: str, *, drain_on_shutdown: bool) -> None:
     for step in range(12):
         allowed = bucket.allow(1.0)
         snap = bucket.peek()
-        print(
-            f"{step:4d} | {clock.now():4.1f}s | "
-            f"{allowed!s:7s} | "
-            f"{snap['level']:5.2f} | "
-            f"{snap['remaining']:9.2f} | "
-            f"{snap['pending']:7d} | "
-            f"{snap['fill_ratio']:.2f} | "
-            f"{snap['fill_percent']:6.1f}%"
-        )
+        print(f"{step:4d} | {clock.now():4.1f}s | {allowed!s:7s} | {snap['level']:5.2f} | {snap['remaining']:9.2f} | {snap['pending']:7d} | {snap['fill_ratio']:.2f} | {snap['fill_percent']:6.1f}%")
         clock.advance(0.3)
 
     print("\n-- shutdown called --")

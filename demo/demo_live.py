@@ -22,37 +22,16 @@ def main() -> None:
     parser.add_argument("--rate", type=float, default=2.0, help="Leak rate (units/sec)")
     parser.add_argument("--interval", type=float, default=0.5, help="Pause between events (sec)")
     parser.add_argument("--events", type=int, default=20, help="How many events to try")
-    parser.add_argument(
-        "--drain-on-shutdown",
-        action="store_true",
-        help="Drain the bucket and queue on shutdown",
-    )
+    parser.add_argument("--drain-on-shutdown", action="store_true", help="Drain the bucket and queue on shutdown")
     mode_group = parser.add_mutually_exclusive_group(required=True)
-    mode_group.add_argument(
-        "--drop",
-        action="store_true",
-        help="Drop events when the bucket is full",
-    )
-    mode_group.add_argument(
-        "--queue",
-        action="store_true",
-        help="Queue events when the bucket is full",
-    )
+    mode_group.add_argument("--drop", action="store_true", help="Drop events when the bucket is full")
+    mode_group.add_argument("--queue", action="store_true", help="Queue events when the bucket is full")
     args = parser.parse_args()
 
     mode = "drop" if args.drop else "queue"
-    bucket = LeakyBucket(
-        capacity=args.capacity,
-        leak_rate=args.rate,
-        mode=mode,
-        raise_on_overflow=False,
-        drain_on_shutdown=args.drain_on_shutdown,
-    )
+    bucket = LeakyBucket(capacity=args.capacity, leak_rate=args.rate, mode=mode, raise_on_overflow=False, drain_on_shutdown=args.drain_on_shutdown)
 
-    print(
-        f"Running in mode={mode}, capacity={args.capacity}, leak_rate={args.rate}/s, "
-        f"drain_on_shutdown={args.drain_on_shutdown}"
-    )
+    print(f"Running in mode={mode}, capacity={args.capacity}, leak_rate={args.rate}/s, drain_on_shutdown={args.drain_on_shutdown}")
     print("Idx | result          | level | remaining | pending | fill | fill (%)")
     print("-----------------------------------------------------------------------")
 
@@ -63,14 +42,7 @@ def main() -> None:
             status = "allowed" if ok else "REJECTED"
         else:
             status = "accepted/queued" if snapshot["pending"] else "accepted"
-        print(
-            f"{index:3d} | {status:15s} | "
-            f"{snapshot['level']:5.2f} | "
-            f"{snapshot['remaining']:9.2f} | "
-            f"{snapshot['pending']:7d} | "
-            f"{snapshot['fill_ratio']:.2f} | "
-            f"{snapshot['fill_percent']:6.1f}%"
-        )
+        print(f"{index:3d} | {status:15s} | {snapshot['level']:5.2f} | {snapshot['remaining']:9.2f} | {snapshot['pending']:7d} | {snapshot['fill_ratio']:.2f} | {snapshot['fill_percent']:6.1f}%")
         time.sleep(args.interval)
 
     bucket.shutdown()

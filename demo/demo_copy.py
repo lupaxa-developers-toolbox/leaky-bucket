@@ -16,12 +16,7 @@ from pathlib import Path
 from lupaxa.leaky_bucket import LeakyBucket
 
 
-def copy_with_rate_limit(
-    src: Path,
-    dst: Path,
-    rate_bytes_per_sec: int,
-    chunk_size: int,
-) -> None:
+def copy_with_rate_limit(src: Path, dst: Path, rate_bytes_per_sec: int, chunk_size: int) -> None:
     """Copy ``src`` to ``dst``, waiting whenever the bucket is full."""
     if rate_bytes_per_sec <= 0:
         raise SystemExit("rate must be greater than 0")
@@ -31,12 +26,7 @@ def copy_with_rate_limit(
         message = "chunk must be <= rate, so each read fits in the bucket"
         raise SystemExit(message)
 
-    bucket = LeakyBucket(
-        capacity=float(rate_bytes_per_sec),
-        leak_rate=float(rate_bytes_per_sec),
-        mode="drop",
-        drain_on_shutdown=False,
-    )
+    bucket = LeakyBucket(capacity=float(rate_bytes_per_sec), leak_rate=float(rate_bytes_per_sec), mode="drop", drain_on_shutdown=False)
 
     total = 0
     start = time.time()
@@ -57,13 +47,7 @@ def copy_with_rate_limit(
             snap = bucket.peek()
             elapsed = time.time() - start
             speed = total / elapsed if elapsed > 0 else 0
-            print(
-                f"\rCopied {total} bytes in {elapsed:.1f}s "
-                f"({speed:,.0f} B/s) | bucket: {snap['fill_ratio']:.2f} "
-                f"({snap['fill_percent']:.1f}%)",
-                end="",
-                flush=True,
-            )
+            print(f"\rCopied {total} bytes in {elapsed:.1f}s ({speed:,.0f} B/s) | bucket: {snap['fill_ratio']:.2f} ({snap['fill_percent']:.1f}%)", end="", flush=True)
 
     print("\nDone.")
 
@@ -73,18 +57,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Copy a file at a limited byte rate")
     parser.add_argument("src", help="Source file")
     parser.add_argument("dst", help="Destination file")
-    parser.add_argument(
-        "--rate",
-        type=int,
-        default=100_000,
-        help="Maximum copy rate in bytes per second",
-    )
-    parser.add_argument(
-        "--chunk",
-        type=int,
-        default=32_768,
-        help="Read and write size in bytes",
-    )
+    parser.add_argument("--rate", type=int, default=100_000, help="Maximum copy rate in bytes per second")
+    parser.add_argument("--chunk", type=int, default=32_768, help="Read and write size in bytes")
     args = parser.parse_args()
 
     src = Path(args.src)

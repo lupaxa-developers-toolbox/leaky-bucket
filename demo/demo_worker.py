@@ -39,11 +39,7 @@ def consumer(jobs: queue.Queue[Any], bucket: LeakyBucket) -> None:
             time.sleep(0.01)
 
         snap = bucket.peek()
-        print(
-            f"[worker] processed {item['payload']} | "
-            f"bucket level={snap['level']:.2f} "
-            f"fill={snap['fill_ratio']:.2f} ({snap['fill_percent']:.1f}%)"
-        )
+        print(f"[worker] processed {item['payload']} | bucket level={snap['level']:.2f} fill={snap['fill_ratio']:.2f} ({snap['fill_percent']:.1f}%)")
         jobs.task_done()
 
     bucket.shutdown()
@@ -54,28 +50,14 @@ def main() -> None:
     """Start a consumer thread and produce jobs from the main thread."""
     parser = argparse.ArgumentParser(description="Queue plus a rate-limited worker")
     parser.add_argument("--jobs", type=int, default=20, help="How many jobs to produce")
-    parser.add_argument(
-        "--produce-delay",
-        type=float,
-        default=0.05,
-        help="Delay between produced jobs, in seconds",
-    )
+    parser.add_argument("--produce-delay", type=float, default=0.05, help="Delay between produced jobs, in seconds")
     parser.add_argument("--capacity", type=float, default=5.0, help="Bucket capacity")
     parser.add_argument("--rate", type=float, default=1.0, help="Leak rate in units per second")
-    parser.add_argument(
-        "--drain-on-shutdown",
-        action="store_true",
-        help="Drain the bucket on shutdown",
-    )
+    parser.add_argument("--drain-on-shutdown", action="store_true", help="Drain the bucket on shutdown")
     args = parser.parse_args()
 
     jobs: queue.Queue[Any] = queue.Queue()
-    bucket = LeakyBucket(
-        capacity=args.capacity,
-        leak_rate=args.rate,
-        mode="drop",
-        drain_on_shutdown=args.drain_on_shutdown,
-    )
+    bucket = LeakyBucket(capacity=args.capacity, leak_rate=args.rate, mode="drop", drain_on_shutdown=args.drain_on_shutdown)
 
     worker = threading.Thread(target=consumer, args=(jobs, bucket))
     worker.start()

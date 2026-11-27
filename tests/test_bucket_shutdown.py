@@ -9,13 +9,7 @@ from lupaxa.leaky_bucket.timeutils import SystemTimeProvider
 
 
 def test_shutdown_drops_when_flag_false(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=3,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="queue",
-        drain_on_shutdown=False,
-    )
+    bucket = LeakyBucket(capacity=3, leak_rate=1, time_provider=fake_time, mode="queue", drain_on_shutdown=False)
 
     assert bucket.allow() is True
     assert bucket.allow() is True
@@ -33,13 +27,7 @@ def test_shutdown_drops_when_flag_false(fake_time) -> None:
 
 
 def test_shutdown_drains_when_flag_true(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=3,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="queue",
-        drain_on_shutdown=True,
-    )
+    bucket = LeakyBucket(capacity=3, leak_rate=1, time_provider=fake_time, mode="queue", drain_on_shutdown=True)
 
     assert bucket.allow() is True
     assert bucket.allow() is True
@@ -59,13 +47,7 @@ def test_shutdown_drains_when_flag_true(fake_time) -> None:
 
 
 def test_shutdown_with_real_time_provider_does_not_crash() -> None:
-    bucket = LeakyBucket(
-        capacity=1,
-        leak_rate=10,
-        time_provider=SystemTimeProvider(),
-        mode="queue",
-        drain_on_shutdown=True,
-    )
+    bucket = LeakyBucket(capacity=1, leak_rate=10, time_provider=SystemTimeProvider(), mode="queue", drain_on_shutdown=True)
 
     assert bucket.allow() is True
     assert bucket.allow() is True

@@ -36,9 +36,7 @@ class LeakyBucket:
     _level: float = field(default=0.0, init=False)
     _last_check: float | None = field(default=None, init=False)
     _pending: deque[float] = field(default_factory=deque, init=False)
-    _lock: threading.RLock = field(
-        default_factory=threading.RLock, init=False, repr=False, compare=False
-    )
+    _lock: threading.RLock = field(default_factory=threading.RLock, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.mode not in ("drop", "queue"):
@@ -105,10 +103,7 @@ class LeakyBucket:
 
             if amount > self.capacity:
                 if self.mode == "queue" or self.raise_on_overflow:
-                    message = (
-                        f"Bucket overflow: current={self._level}, "
-                        f"amount={amount}, capacity={self.capacity}"
-                    )
+                    message = f"Bucket overflow: current={self._level}, amount={amount}, capacity={self.capacity}"
                     raise BucketOverflow(message)
                 return False
 
@@ -118,10 +113,7 @@ class LeakyBucket:
 
             if self.mode == "drop":
                 if self.raise_on_overflow:
-                    message = (
-                        f"Bucket overflow: current={self._level}, "
-                        f"amount={amount}, capacity={self.capacity}"
-                    )
+                    message = f"Bucket overflow: current={self._level}, amount={amount}, capacity={self.capacity}"
                     raise BucketOverflow(message)
                 return False
 

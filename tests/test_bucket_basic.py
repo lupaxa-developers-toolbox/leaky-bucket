@@ -8,12 +8,7 @@ from lupaxa.leaky_bucket import InvalidBucketMode, LeakyBucket
 
 
 def test_allow_in_drop_mode_with_capacity(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=3,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="drop",
-    )
+    bucket = LeakyBucket(capacity=3, leak_rate=1, time_provider=fake_time, mode="drop")
 
     assert bucket.allow() is True
     assert bucket.allow() is True
@@ -25,12 +20,7 @@ def test_allow_in_drop_mode_with_capacity(fake_time) -> None:
 
 
 def test_queue_mode_never_returns_false(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=2,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="queue",
-    )
+    bucket = LeakyBucket(capacity=2, leak_rate=1, time_provider=fake_time, mode="queue")
 
     assert bucket.allow() is True
     assert bucket.allow() is True
@@ -40,12 +30,7 @@ def test_queue_mode_never_returns_false(fake_time) -> None:
 
 
 def test_leak_and_flush_queue(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=2,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="queue",
-    )
+    bucket = LeakyBucket(capacity=2, leak_rate=1, time_provider=fake_time, mode="queue")
 
     assert bucket.allow() is True
     assert bucket.allow() is True
@@ -67,12 +52,7 @@ def test_leak_and_flush_queue(fake_time) -> None:
 
 
 def test_peek_contains_expected_fields(fake_time) -> None:
-    bucket = LeakyBucket(
-        capacity=5,
-        leak_rate=1,
-        time_provider=fake_time,
-        mode="drop",
-    )
+    bucket = LeakyBucket(capacity=5, leak_rate=1, time_provider=fake_time, mode="drop")
     bucket.allow()
     snap = bucket.peek()
     assert "level" in snap
@@ -88,9 +68,4 @@ def test_peek_contains_expected_fields(fake_time) -> None:
 
 def test_invalid_mode_raises(fake_time) -> None:
     with pytest.raises(InvalidBucketMode):
-        LeakyBucket(
-            capacity=1,
-            leak_rate=1,
-            time_provider=fake_time,
-            mode="banana",
-        )
+        LeakyBucket(capacity=1, leak_rate=1, time_provider=fake_time, mode="banana")
